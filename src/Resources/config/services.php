@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use Dtgs\GoogleTagManager\Components\Utils\TwigExtension;
+use Dtgs\GoogleTagManager\Services\Ga4Service;
 use Dtgs\GoogleTagManager\Core\Content\DtgsGtmCustomService\CustomServiceDefinition;
 use Dtgs\GoogleTagManager\Core\Content\DtgsGtmCustomService\Translation\ServiceTranslationDefinition;
 use Dtgs\GoogleTagManager\Framework\Cookie\CustomCookieProvider;
@@ -34,7 +35,8 @@ return static function (Symfony\Component\DependencyInjection\Loader\Configurato
     // Twig Function
     $services->set(TwigExtension::class)
         ->args([
-            service(KernelPluginCollection::class),
+            service(KernelPluginCollection::class)->nullOnInvalid(),
+            service(Ga4Service::class)->nullOnInvalid(),
         ])
         ->tag('twig.extension');
 };
