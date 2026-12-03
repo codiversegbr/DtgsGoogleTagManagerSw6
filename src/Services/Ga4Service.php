@@ -610,6 +610,9 @@ class Ga4Service implements Ga4ServiceInterface
         $customer = $order->getOrderCustomer();
         if($customer) {
             $customerData = $customer->getCustomer();
+            if($customerData == null) {
+                $customerData = $this->customerHelper->getCustomerById($customer->getCustomerId(), $context);
+            }
             $customerOrderStatistics = $this->customerHelper->getCustomerOrderStatisticsByCustomerId($customer->getCustomerId(), $context);
             $isGuest = !($customerData != null) || $customerData->getGuest();
             if(!$isGuest) {
