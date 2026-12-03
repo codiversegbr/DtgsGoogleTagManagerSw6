@@ -4,6 +4,7 @@
 - Verbesserung: Breadcrumb in item_category wurde vereinheitlicht (GTM-GH-91)
 - Verbesserung: Unterkategorien werden nun in add_to_cart abgebildet (GTM-GH-93)
 - Verbesserung: Bestellstatistiken werden nun optimiert geladen (Danke an @M-arcus!)
+- Verbesserung: Zuordnung von Bestellkonten beim Bestellabschluss wurde verbessert (GTM-GH-101)
 
 # 6.4.13
 - Neuerung: Option zum Verschieben der Google Consent Flags aus dem Bereich "Statistics" in den Bereich "Marketing" hinzugefügt (GTM-GH-89)

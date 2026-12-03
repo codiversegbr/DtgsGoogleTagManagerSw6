@@ -4,7 +4,7 @@
 - Improvement: Keep breadcrumb in item_category consistent (GTM-GH-91)
 - Improvement: Make subcategories available in add_to_cart event (GTM-GH-93)
 - Improvement: Aggregate and memoize customer order statistics (thanks to @M-arcus!)
-
+- Improvement: Improved association of customer orders with customer account in purchase event (GTM-GH-101)
 
 # 6.4.13
 - New: Add option to move Google Consent Flags except analytics_storage from statistics to marketing (GTM-GH-89)
