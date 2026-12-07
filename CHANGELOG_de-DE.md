@@ -1,3 +1,8 @@
+# 6.3.37
+- Neu: Abbildung des Einkaufspreises im Datalayer kann nun abgeschaltet werden (GTM-GH-97)
+- Verbesserung: Unterkategorien werden nun in add_to_cart abgebildet (GTM-GH-93)
+- Verbesserung: Bestellstatistiken werden nun optimiert geladen (Danke an @M-arcus!)
+
 # 6.3.36
 - Verbesserung: Der Breadcrumb in item_category ist jetzt konsistent (GTM-GH-91)
 

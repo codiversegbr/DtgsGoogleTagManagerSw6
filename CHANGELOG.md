@@ -1,3 +1,8 @@
+# 6.3.37
+- New: Make purchase price in datalayer a configurable option (GTM-GH-97)
+- Improvement: Make subcategories available in add_to_cart event (GTM-GH-93)
+- Improvement: Aggregate and memoize customer order statistics (thanks to @M-arcus!)
+
 # 6.3.36
 - Improvement: Keep breadcrumb in item_category consistent (GTM-GH-91)
 
