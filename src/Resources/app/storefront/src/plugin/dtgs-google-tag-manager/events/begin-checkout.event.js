@@ -32,6 +32,10 @@ export default class GtmBeginCheckoutEvent extends AnalyticsEvent
         let additionalProperties = LineItemHelper.getAdditionalProperties();
         let lineItems = this.getLineItems();
 
+        // Use the DTGS-owned value (honours showPriceType, i.e. net/gross) instead of
+        // core's data-value attribute, so the JS events match the server-side events.
+        let value = this.getDtgsValue(lineItemsContainer, additionalProperties.value);
+
         // Clear the previous ecommerce object
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({ ecommerce: null });
@@ -39,12 +43,25 @@ export default class GtmBeginCheckoutEvent extends AnalyticsEvent
             'event': 'begin_checkout',
             'ecommerce': {
                 'currency': additionalProperties.currency,
-                'value': Number(additionalProperties.value),
+                'value': value,
                 'items': lineItems
             }
         });
 
         document.removeEventListener('click', this._boundOnBeginCheckout);
+    }
+
+    /**
+     * Reads the DTGS-owned total value (data-dtgs-value) from the hidden line items
+     * container. This value honours the configured showPriceType (net/gross) so that
+     * the JS events match the server-side events. Falls back to core's data-value.
+     */
+    getDtgsValue(lineItemsContainer, fallbackValue) {
+        let dtgsValue = DomAccessHelper.getDataAttribute(lineItemsContainer, 'data-dtgs-value', false);
+        if (dtgsValue === undefined || dtgsValue === null || dtgsValue === '') {
+            return Number(fallbackValue);
+        }
+        return Number(dtgsValue);
     }
 
     getLineItems() {
