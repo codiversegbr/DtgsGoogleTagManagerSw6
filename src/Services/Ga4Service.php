@@ -599,6 +599,12 @@ class Ga4Service implements Ga4ServiceInterface
         //added in 6.1.24
         $revenue = ($useNetPrices) ? $order->getAmountNet() : $order->getAmountTotal();
 
+        //purchase value calculation: optionally exclude shipping and fees from ecommerce.value
+        $purchaseValueCalculation = isset($pluginConfig['purchaseValueCalculation']) ? $pluginConfig['purchaseValueCalculation'] : 'productsOnly';
+        if($purchaseValueCalculation !== 'productsInclShippingAndFees') {
+            $revenue = $this->getPurchaseProductsOnlyValue($order, $useNetPrices);
+        }
+
         $ga4_tags['currency'] = $context->getCurrency()->getIsoCode();
         $ga4_tags['transaction_id'] = $order->getOrderNumber();
         $ga4_tags['value'] = $revenue;
@@ -634,6 +640,45 @@ class Ga4Service implements Ga4ServiceInterface
 
         return $this->addEeEvent($ga4_tags, 'purchase', 'client');
 
+    }
+
+    /**
+     * Calculates the ecommerce.value for the purchase event based only on the product line items,
+     * i.e. excluding shipping costs and any fees (non-product line items).
+     * Promotion line items are included so that product discounts are still reflected in the value.
+     *
+     * @param OrderEntity $order
+     * @param bool $useNetPrices
+     * @return float
+     */
+    private function getPurchaseProductsOnlyValue(OrderEntity $order, bool $useNetPrices): float
+    {
+        $lineItems = $order->getLineItems();
+        if($lineItems === null) {
+            return (float) (($useNetPrices) ? $order->getAmountNet() : $order->getAmountTotal());
+        }
+
+        $value = 0.0;
+        foreach($lineItems as $lineItem) {
+            $type = $lineItem->getType();
+            if($type !== LineItem::PRODUCT_LINE_ITEM_TYPE && $type !== PromotionProcessor::LINE_ITEM_TYPE) {
+                continue;
+            }
+
+            $price = $lineItem->getPrice();
+            if($price === null) {
+                continue;
+            }
+
+            if($useNetPrices) {
+                $value += $price->getTotalPrice() - $price->getCalculatedTaxes()->getAmount();
+            }
+            else {
+                $value += $price->getTotalPrice();
+            }
+        }
+
+        return (float) $this->priceHelper->formatPrice($value);
     }
 
     private function getGenericPaymentOrShippingInfoData($cart, SalesChannelContext $context): array

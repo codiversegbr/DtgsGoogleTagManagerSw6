@@ -193,6 +193,31 @@
             <label>Select price type</label>
         </input-field>
 
+        <input-field type="single-select">
+            <name>purchaseValueCalculation</name>
+            <options>
+                <option>
+                    <id>productsOnly</id>
+                    <name lang="de-DE">Gesamtpreis Produkte exkl Shipping und Gebühren</name>
+                    <name lang="nl-NL">Totaalprijs producten excl. verzending en kosten</name>
+                    <name>Total price of products excl. shipping and fees</name>
+                </option>
+                <option>
+                    <id>productsInclShippingAndFees</id>
+                    <name lang="de-DE">Gesamtpreis Produkte inkl Shipping und Gebühren (alte Logik)</name>
+                    <name lang="nl-NL">Totaalprijs producten incl. verzending en kosten (oude logica)</name>
+                    <name>Total price of products incl. shipping and fees (old logic)</name>
+                </option>
+            </options>
+            <defaultValue>productsOnly</defaultValue>
+            <label lang="de-DE">Berechnung von ecommerce.value im purchase Event</label>
+            <label lang="nl-NL">Berekening van ecommerce.value in het purchase event</label>
+            <label>Calculation of ecommerce.value in the purchase event</label>
+            <helpText lang="de-DE">Legt fest, wie der Wert von ecommerce.value im purchase Event berechnet wird. Bei "Gesamtpreis Produkte exkl Shipping und Gebühren" werden Versandkosten und ggf. Gebühren aus dem value herausgerechnet. Bei "inkl Shipping und Gebühren (alte Logik)" entspricht der value dem gesamten Bestellwert.</helpText>
+            <helpText lang="nl-NL">Bepaalt hoe de waarde van ecommerce.value in het purchase event wordt berekend. Bij "Totaalprijs producten excl. verzending en kosten" worden verzendkosten en eventuele kosten uit de value gehaald. Bij "incl. verzending en kosten (oude logica)" komt de value overeen met de totale orderwaarde.</helpText>
+            <helpText>Defines how the value of ecommerce.value in the purchase event is calculated. With "Total price of products excl. shipping and fees" the shipping costs and any fees are removed from the value. With "incl. shipping and fees (old logic)" the value equals the total order amount.</helpText>
+        </input-field>
+
         <input-field type="bool">
             <name>eeShowOriginalPrice</name>
             <label lang="de-DE">Originalpreis bei rabattierten Artikeln in GA4 Events ausgeben</label>
