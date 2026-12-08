@@ -334,6 +334,83 @@ class Ga4Service implements Ga4ServiceInterface
     }
 
     /**
+     * Returns item_brand and item_category* for a storefront line item, resolved like the
+     * server-side checkout events. Used for the hidden line items read by the JS events
+     * (begin_checkout, off-canvas view_cart). Category names follow eeAddCategorynameInCheckout.
+     *
+     * @param mixed $lineItem
+     * @param SalesChannelContext $context
+     * @return array
+     */
+    public function getBrandAndCategoriesForLineItem($lineItem, SalesChannelContext $context): array {
+
+        try {
+            $pluginConfig = $this->getGtmConfig($context->getSalesChannel()->getId());
+            $addCategoryNames = (bool) ($pluginConfig['eeAddCategorynameInCheckout'] ?? false);
+
+            $realProduct = null;
+            $referencedId = (is_object($lineItem) && method_exists($lineItem, 'getReferencedId')) ? $lineItem->getReferencedId() : null;
+            if($addCategoryNames && !empty($referencedId) && Uuid::isValid($referencedId)) {
+                $product = $this->productHelper->getProductyById($referencedId, $context);
+                $realProduct = $product instanceof ProductEntity ? $product : null;
+            }
+
+            $item = $this->addBrandAndCategories([], $lineItem, $realProduct, $context, $addCategoryNames);
+
+            return array_filter(
+                $item,
+                static fn ($key) => $key === 'item_brand' || str_starts_with($key, 'item_category'),
+                ARRAY_FILTER_USE_KEY
+            );
+        } catch (\Throwable $e) {
+            return [];
+        }
+
+    }
+
+    /**
+     * Adds item_brand and, if enabled, the SEO category breadcrumb as item_category* to the item array.
+     *
+     * @param array $item
+     * @param LineItem|\Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemEntity $lineItem
+     * @param ProductEntity|null $realProduct
+     * @param SalesChannelContext $context
+     * @param bool $addCategoryNames
+     * @return array
+     */
+    private function addBrandAndCategories(array $item, $lineItem, ?ProductEntity $realProduct, SalesChannelContext $context, bool $addCategoryNames): array {
+
+        $payload = $lineItem->getPayload();
+
+        if(isset($payload['manufacturerId'])) {
+            //V6.1.20: add manufacturer-name
+            $manufacturer = $this->manufacturerHelper->getManufacturerById($payload['manufacturerId'], $context);
+            if($manufacturer !== null) {
+                $item['item_brand'] = $manufacturer->getTranslation('name');
+            }
+        }
+
+        //Product Category - Changed to SEO Category in V6.1.22
+        if($addCategoryNames && $lineItem->getType() != 'promotion' && $realProduct !== null) {
+            $seoCategory = $this->productHelper->getSalesChannelSeoCategoryByProduct($realProduct, $context);
+            if($seoCategory !== null) {
+                $breadcrumb = $this->productHelper->getBreadcrumbAsArray($seoCategory);
+                if (!empty($breadcrumb) && is_array($breadcrumb)) {
+                    $item = $this->mapBreadcrumbCategories($breadcrumb, $item);
+
+                    // Optional: provide list id for consistency
+                    $item['item_list_id'] = $seoCategory->getId();
+                } else {
+                    $item['item_category'] = $seoCategory->getTranslation('name');
+                }
+            }
+        }
+
+        return $item;
+
+    }
+
+    /**
      * Adds parent_id / variant_id to the item array if enabled and the product is a variant.
      *
      * @param array $item
@@ -872,34 +949,7 @@ class Ga4Service implements Ga4ServiceInterface
                 $item['item_db_id'] = $product->getId();
             }
 
-            if(isset($payload['manufacturerId'])) {
-                //V6.1.20: add manufacturer-name
-                $manufacturer = $this->manufacturerHelper->getManufacturerById($payload['manufacturerId'], $context);
-                if($manufacturer !== null) {
-                    $item['item_brand'] = $manufacturer->getTranslation('name');
-                }
-            }
-
-            //Product Category - Changed to SEO Category in V6.1.22
-            if($addCategoryNames) {
-                if($product->getType() != 'promotion' && $product->getReferencedId() && $realProducts && $realProducts->has($product->getReferencedId())) {
-                    $seoCategory = $this->productHelper->getSalesChannelSeoCategoryByProduct(
-                        $realProducts->get($product->getReferencedId()),
-                        $context,
-                    );
-                    if($seoCategory !== null) {
-                        $breadcrumb = $this->productHelper->getBreadcrumbAsArray($seoCategory);
-                        if (!empty($breadcrumb) && is_array($breadcrumb)) {
-                            $item = $this->mapBreadcrumbCategories($breadcrumb, $item);
-
-                            // Optional: provide list id for consistency
-                            $item['item_list_id'] = $seoCategory->getId();
-                        } else {
-                            $item['item_category'] = $seoCategory->getTranslation('name');
-                        }
-                    }
-                }
-            }
+            $item = $this->addBrandAndCategories($item, $product, $realProduct, $context, (bool) $addCategoryNames);
 
             //Original price for discounted items
             if($this->showOriginalPrice($context->getSalesChannel()->getId())) {

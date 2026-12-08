@@ -10,6 +10,7 @@ import GtmBeginCheckoutEvent from './events/begin-checkout.event';
 import CookieStorageHelper from 'src/helper/storage/cookie-storage.helper';
 import LineItemHelper from 'src/plugin/google-analytics/line-item.helper';
 import DomAccessHelper from 'src/helper/dom-access.helper';
+import { addBrandAndCategories } from './helper/line-item-attributes.helper';
 
 export default class DtgsGoogleTagManagerPlugin extends Plugin
 {
@@ -445,6 +446,7 @@ export default class DtgsGoogleTagManagerPlugin extends Plugin
             if(DomAccessHelper.getDataAttribute(itemEl, 'data-dtgs-variant-id', false) !== undefined) {
                 item['variant_id'] = DomAccessHelper.getDataAttribute(itemEl, 'data-dtgs-variant-id');
             }
+            addBrandAndCategories(item, itemEl);
             lineItems.push(item);
         });
 

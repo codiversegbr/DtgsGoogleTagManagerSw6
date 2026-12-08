@@ -1,6 +1,7 @@
 import AnalyticsEvent from 'src/plugin/google-analytics/analytics-event';
 import DomAccessHelper from 'src/helper/dom-access.helper';
 import LineItemHelper from 'src/plugin/google-analytics/line-item.helper';
+import { addBrandAndCategories } from '../helper/line-item-attributes.helper';
 
 export default class GtmBeginCheckoutEvent extends AnalyticsEvent
 {
@@ -70,6 +71,7 @@ export default class GtmBeginCheckoutEvent extends AnalyticsEvent
             if (DomAccessHelper.getDataAttribute(itemEl, 'data-dtgs-variant-id', false) !== undefined) {
                 item['variant_id'] = DomAccessHelper.getDataAttribute(itemEl, 'data-dtgs-variant-id');
             }
+            addBrandAndCategories(item, itemEl);
             lineItems.push(item);
         });
 
