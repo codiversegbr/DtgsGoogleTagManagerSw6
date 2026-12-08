@@ -37,6 +37,7 @@ class TwigExtension extends AbstractExtension
             new TwigFunction('gtmResolveItemId', [$this, 'resolveItemId']),
             new TwigFunction('gtmResolveItemIdForProduct', [$this, 'resolveItemIdForProduct']),
             new TwigFunction('gtmGetParentAndVariantId', [$this, 'getParentAndVariantId']),
+            new TwigFunction('gtmGetBrandAndCategories', [$this, 'getBrandAndCategories']),
             new TwigFunction('gtmGetShopwareVersion', [$this, 'getShopwareVersion']),
             new TwigFunction('gtmIsPluginInstalled', [$this, 'isPluginInstalled']),
         ];
@@ -251,6 +252,28 @@ class TwigExtension extends AbstractExtension
             }
 
             return [];
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Returns item_brand and item_category* for a storefront line item. Used by the hidden
+     * line items, so the JS events (begin_checkout, off-canvas view_cart) carry the same
+     * values as the server-side checkout events.
+     *
+     * @param mixed $lineItem
+     * @param SalesChannelContext|null $context
+     * @return array
+     */
+    public function getBrandAndCategories($lineItem, $context = null): array
+    {
+        if($this->ga4Service === null || !$context instanceof SalesChannelContext || !is_object($lineItem)) {
+            return [];
+        }
+
+        try {
+            return $this->ga4Service->getBrandAndCategoriesForLineItem($lineItem, $context);
         } catch (\Throwable $e) {
             return [];
         }
