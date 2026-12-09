@@ -5,6 +5,7 @@
 - Improvement: Make subcategories available in add_to_cart event (GTM-GH-93)
 - Improvement: Aggregate and memoize customer order statistics (thanks to @M-arcus!)
 - Improvement: Improved association of customer orders with customer account in purchase event (GTM-GH-101)
+- Bugfix: Events begin_checkout / offcanvas view_cart now consider the setting regarding netto/brutto prices (GTM-GH-105)
 
 # 6.4.13
 - New: Add option to move Google Consent Flags except analytics_storage from statistics to marketing (GTM-GH-89)
