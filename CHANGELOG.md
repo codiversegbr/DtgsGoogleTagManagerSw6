@@ -1,8 +1,10 @@
 # 6.3.37
 - New: Make purchase price in datalayer a configurable option (GTM-GH-97)
+- New: Make source of item_id a configurable option (variant id, parent product id, ean, supplier number) (GTM-GH-92)
 - Improvement: Make subcategories available in add_to_cart event (GTM-GH-93)
 - Improvement: Aggregate and memoize customer order statistics (thanks to @M-arcus!)
 - Improvement: Improved association of customer orders with customer account in purchase event (GTM-GH-101)
+- Bugfix: Events begin_checkout / offcanvas view_cart now consider the setting regarding netto/brutto prices (GTM-GH-105)
 
 # 6.3.36
 - Improvement: Keep breadcrumb in item_category consistent (GTM-GH-91)
