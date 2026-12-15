@@ -142,4 +142,14 @@ interface Ga4ServiceInterface
      * @return array
      */
     public function getParentAndVariantIdForLineItem($lineItem, SalesChannelContext $context): array;
+
+    /**
+     * Returns item_brand and item_category* for a storefront line item, resolved like the
+     * server-side checkout events.
+     *
+     * @param mixed $lineItem
+     * @param SalesChannelContext $context
+     * @return array
+     */
+    public function getBrandAndCategoriesForLineItem($lineItem, SalesChannelContext $context): array;
 }
