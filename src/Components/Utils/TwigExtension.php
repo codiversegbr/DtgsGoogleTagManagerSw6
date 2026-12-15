@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Dtgs\GoogleTagManager\Components\Utils;
 
 use Composer\InstalledVersions;
+use Dtgs\GoogleTagManager\Services\Interfaces\Ga4ServiceInterface;
 use OutOfBoundsException;
+use Shopware\Core\Content\Product\ProductEntity;
 use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
 use Shopware\Core\Framework\Plugin\KernelPluginCollection;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 class TwigExtension extends AbstractExtension
 {
     public function __construct(
-        private readonly ?KernelPluginCollection $pluginCollection = null
+        private readonly ?KernelPluginCollection $pluginCollection = null,
+        private readonly ?Ga4ServiceInterface $ga4Service = null
     ) {
     }
 
@@ -30,6 +34,9 @@ class TwigExtension extends AbstractExtension
             new TwigFunction('gtmGetNoScriptUrl', [$this, 'getNoScriptUrl']),
             new TwigFunction('gtmGetVariantName', [$this, 'getVariantName']),
             new TwigFunction('gtmGetCalculatedProductPrice', [$this, 'getCalculatedProductPrice']),
+            new TwigFunction('gtmResolveItemId', [$this, 'resolveItemId']),
+            new TwigFunction('gtmResolveItemIdForProduct', [$this, 'resolveItemIdForProduct']),
+            new TwigFunction('gtmGetParentAndVariantId', [$this, 'getParentAndVariantId']),
             new TwigFunction('gtmGetShopwareVersion', [$this, 'getShopwareVersion']),
             new TwigFunction('gtmIsPluginInstalled', [$this, 'isPluginInstalled']),
         ];
@@ -159,6 +166,94 @@ class TwigExtension extends AbstractExtension
         }
 
         return '';
+    }
+
+    /**
+     * since 6.4.13: resolves the configured item_id source (SKU, parent SKU, EAN,
+     * manufacturer number) for a storefront line item. Used for the hidden line items
+     * (data-dtgs-sku) which are read by the storefront JS. Falls back to the product
+     * number of the line item if resolution is not possible.
+     *
+     * @param mixed $lineItem
+     * @param SalesChannelContext|null $context
+     * @return mixed
+     */
+    public function resolveItemId($lineItem, $context = null): mixed
+    {
+        $fallback = null;
+        if(is_object($lineItem) && method_exists($lineItem, 'getPayload')) {
+            $payload = $lineItem->getPayload();
+            if(is_array($payload) && isset($payload['productNumber'])) {
+                $fallback = $payload['productNumber'];
+            }
+        }
+
+        if($this->ga4Service === null || !$context instanceof SalesChannelContext) {
+            return $fallback;
+        }
+
+        try {
+            $resolved = $this->ga4Service->resolveItemIdForLineItem($lineItem, $context);
+            return ($resolved !== null && $resolved !== '') ? $resolved : $fallback;
+        } catch (\Throwable $e) {
+            return $fallback;
+        }
+    }
+
+    /**
+     * since 6.4.13: resolves the configured item_id source (SKU, parent SKU, EAN,
+     * manufacturer number) for a product entity (e.g. product listing cards).
+     * Falls back to the product number if resolution is not possible.
+     *
+     * @param mixed $product
+     * @param SalesChannelContext|null $context
+     * @return mixed
+     */
+    public function resolveItemIdForProduct($product, $context = null): mixed
+    {
+        $fallback = (is_object($product) && method_exists($product, 'getProductNumber')) ? $product->getProductNumber() : null;
+
+        if($this->ga4Service === null || !$context instanceof SalesChannelContext || !$product instanceof ProductEntity) {
+            return $fallback;
+        }
+
+        try {
+            $resolved = $this->ga4Service->resolveItemIdForProduct($product, $context);
+            return ($resolved !== null && $resolved !== '') ? $resolved : $fallback;
+        } catch (\Throwable $e) {
+            return $fallback;
+        }
+    }
+
+    /**
+     * since 6.4.13: returns the configured parent_id / variant_id for a product entity
+     * (if enabled and the product is a variant). Used by the product card template to
+     * expose the values as hidden inputs read by the storefront JS.
+     *
+     * @param mixed $product
+     * @param SalesChannelContext|null $context
+     * @return array
+     */
+    public function getParentAndVariantId($product, $context = null): array
+    {
+        if($this->ga4Service === null || !$context instanceof SalesChannelContext) {
+            return [];
+        }
+
+        try {
+            if($product instanceof ProductEntity) {
+                return $this->ga4Service->getParentAndVariantId($product, $context);
+            }
+
+            // Storefront line items (cart / order line items) are resolved via the referenced product.
+            if(is_object($product) && method_exists($product, 'getReferencedId')) {
+                return $this->ga4Service->getParentAndVariantIdForLineItem($product, $context);
+            }
+
+            return [];
+        } catch (\Throwable $e) {
+            return [];
+        }
     }
 
     /**
