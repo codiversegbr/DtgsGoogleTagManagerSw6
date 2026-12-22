@@ -31,9 +31,7 @@
 
     {{ parent() }}
 
-    {% if not displayBuyButton %}
-        {% sw_include 'storefront/plugins/TagManager/product-card-action.html.twig' %}
-    {% endif %}
+    {% sw_include 'storefront/plugins/TagManager/product-card-action.html.twig' %}
 
 {% endblock %}
 
