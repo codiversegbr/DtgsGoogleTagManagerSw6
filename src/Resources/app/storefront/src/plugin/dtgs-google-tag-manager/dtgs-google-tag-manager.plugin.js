@@ -203,16 +203,40 @@ export default class DtgsGoogleTagManagerPlugin extends Plugin
 
     removeCookies() {
         const allCookies = document.cookie.split(';');
-        const gaCookieRegex = /^(_ga|_gat_UA$|_gid)/;
+        const gaCookieRegex = /^(_ga|_gat|_gid)/;
 
         allCookies.forEach(cookie => {
             const cookieName = cookie.split('=')[0].trim();
             if (!cookieName.match(gaCookieRegex)) {
                 return;
             }
-
-            CookieStorageHelper.removeItem(cookieName);
+            this.deleteCookieAllDomains(cookieName);
         });
+    }
+
+    /**
+     * Löscht ein Cookie host-only sowie für alle möglichen Domain-Varianten,
+     * da GA die _ga Cookies auf der Registrable-Domain setzt.
+     */
+    deleteCookieAllDomains(name) {
+        const expires = 'Thu, 01 Jan 1970 00:00:00 GMT';
+        const paths = ['/', window.location.pathname];
+
+        // 1) host-only (wie bisher)
+        paths.forEach(path => {
+            document.cookie = `${name}=; expires=${expires}; path=${path}`;
+        });
+
+        // 2) über alle Domain-Ebenen, inkl. führendem Punkt
+        const hostParts = window.location.hostname.split('.');
+        while (hostParts.length > 1) {
+            const domain = hostParts.join('.');
+            paths.forEach(path => {
+                document.cookie = `${name}=; expires=${expires}; path=${path}; domain=${domain}`;
+                document.cookie = `${name}=; expires=${expires}; path=${path}; domain=.${domain}`;
+            });
+            hostParts.shift();
+        }
     }
 
     disableEvents() {
