@@ -205,11 +205,14 @@ export default class DtgsGoogleTagManagerPlugin extends Plugin
         const allCookies = document.cookie.split(';');
         const gaCookieRegex = /^(_ga|_gat|_gid)/;
 
+        //console.log('Deleting cookies');
+
         allCookies.forEach(cookie => {
             const cookieName = cookie.split('=')[0].trim();
             if (!cookieName.match(gaCookieRegex)) {
                 return;
             }
+            //console.log(`Deleting cookie ${cookieName}`);
             this.deleteCookieAllDomains(cookieName);
         });
     }
@@ -234,6 +237,7 @@ export default class DtgsGoogleTagManagerPlugin extends Plugin
             paths.forEach(path => {
                 document.cookie = `${name}=; expires=${expires}; path=${path}; domain=${domain}`;
                 document.cookie = `${name}=; expires=${expires}; path=${path}; domain=.${domain}`;
+                //console.log(`Deleted cookie ${name} for domain ${domain}`);
             });
             hostParts.shift();
         }
