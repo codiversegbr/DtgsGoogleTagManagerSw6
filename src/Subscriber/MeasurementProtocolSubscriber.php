@@ -325,8 +325,11 @@ class MeasurementProtocolSubscriber implements EventSubscriberInterface, Measure
         $cookieName = '_ga_' . $streamId;
         $cookieValue = $request->cookies->get($cookieName, '');
 
-        // _ga_xxxxxxxxxx=GS1.1.1697002512.2.1.1697001234.45.0.0 => session_id = 1697002512
-        if (preg_match('/GS\d+\.\d+\.(\d+)/', $cookieValue, $matches)) {
+        // Supports both cookie formats:
+        //  - GS1: _ga_xxxxxxxxxx=GS1.1.1697002512.2.1.1697001234.45.0.0      => session_id = 1697002512
+        //  - GS2: _ga_xxxxxxxxxx=GS2.1.s1798000469$o1$g1$t1798000500$j60$... => session_id = 1798000469
+        // In the GS2 format the session id is prefixed with an "s", hence the optional "s?".
+        if (preg_match('/GS\d+\.\d+\.s?(\d+)/', $cookieValue, $matches)) {
             return $matches[1];
         }
 
